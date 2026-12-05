@@ -8,6 +8,7 @@ from .routes.users import router as users_router
 from .routes.conversations import router as conversations_router
 from .routes.memory import router as memory_router
 from .routes.chat import router as chat_router
+from .routes.voice import router as voice_router
 
 settings = get_settings()
 app = FastAPI(
@@ -30,6 +31,7 @@ app.include_router(users_router)
 app.include_router(conversations_router)
 app.include_router(memory_router)
 app.include_router(chat_router)
+app.include_router(voice_router)
 
 
 @app.on_event("startup")
