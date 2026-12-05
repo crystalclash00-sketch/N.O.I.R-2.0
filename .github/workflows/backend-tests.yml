@@ -11,6 +11,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Vercel multi-service configuration
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path("vercel.json").read_text())
+          services = config["services"]
+          assert set(services) == {"backend", "frontend"}
+          assert services["backend"]["entrypoint"] == "backend.app:app"
+          assert services["frontend"]["root"] == "frontend"
+          assert Path("backend/app.py").is_file()
+          assert Path("frontend/package.json").is_file()
+          assert Path("requirements.txt").is_file()
+          rewrites = config["rewrites"]
+          assert rewrites[0]["source"] == "/api/(.*)"
+          assert rewrites[-1]["source"] == "/(.*)"
+          assert rewrites[0]["destination"]["service"] == "backend"
+          assert rewrites[-1]["destination"]["service"] == "frontend"
+          print("Vercel services configuration is valid.")
+          PY
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
