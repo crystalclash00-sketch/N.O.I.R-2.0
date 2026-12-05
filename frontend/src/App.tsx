@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Activity, ArrowUp, Brain, Check, Command, LogOut, Menu, MessageSquare, Plus, Send, Settings2, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
+import { Activity, ArrowUp, Brain, Check, Command, LogOut, Menu, MessageSquare, Plus, Send, Settings2, ShieldCheck, Sparkles, Trash2, Volume2, X } from "lucide-react";
 
 type User = { id: number; email: string; is_active: boolean };
 type Conversation = { id: number; title: string; created_at: string; updated_at: string };
@@ -49,7 +49,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showMemoryForm, setShowMemoryForm] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);\n  const audioRef = useRef<HTMLAudioElement | null>(null);\n  const [speakingMessage, setSpeakingMessage] = useState<number | null>(null);
 
   const signOut = useCallback(() => {
     if (token) void request("/api/user/logout", token, { method: "POST" }).catch(() => undefined);
@@ -127,6 +127,38 @@ export default function App() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "N.O.I.R. could not complete that request.");
     } finally { setBusy(false); }
+  }
+
+  async function playVoice(message: Message) {
+    if (!token) return;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+      setSpeakingMessage(null);
+      if (speakingMessage === message.id) return;
+    }
+    try {
+      const response = await fetch(`${API_BASE}/api/voice/speech`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ text: message.content }),
+      });
+      if (!response.ok) {
+        let detail = "Voice generation failed.";
+        try { const body = await response.json(); detail = body.detail || detail; } catch { /* non-JSON response */ }
+        throw new Error(detail);
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      setSpeakingMessage(message.id);
+      audio.onended = () => { URL.revokeObjectURL(url); audioRef.current = null; setSpeakingMessage(null); };
+      audio.onerror = () => { URL.revokeObjectURL(url); audioRef.current = null; setSpeakingMessage(null); setError("Audio playback failed."); };
+      await audio.play();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not play voice response.");
+      setSpeakingMessage(null);
+    }
   }
 
   async function saveMemory(event: FormEvent) {
@@ -214,7 +246,7 @@ export default function App() {
             </div>
             <div className="message-scroll">
               {!messages.length && <div className="welcome-state"><div className="orb orb-medium"><span /></div><h2>Ready when you are.</h2><p>Ask a question, work through an idea, or plan your next step.</p><div className="suggestion-row"><button onClick={() => setDraft("Help me organize my priorities for today.")}>Plan my day <ArrowUp size={13} /></button><button onClick={() => setDraft("Help me understand a difficult topic.")}>Learn something <ArrowUp size={13} /></button><button onClick={() => setDraft("Help me brainstorm a project idea.")}>Explore an idea <ArrowUp size={13} /></button></div></div>}
-              {messages.map(message => <article key={message.id} className={`message-row ${message.role}`}><div className={message.role === "assistant" ? "message-avatar ai-avatar" : "message-avatar user-message-avatar"}>{message.role === "assistant" ? <Sparkles size={15} /> : user.email.slice(0, 1).toUpperCase()}</div><div className="message-body"><div className="message-author">{message.role === "assistant" ? "N.O.I.R." : "YOU"}</div><p>{message.content}</p></div></article>)}
+              {messages.map(message => <article key={message.id} className={`message-row ${message.role}`}><div className={message.role === "assistant" ? "message-avatar ai-avatar" : "message-avatar user-message-avatar"}>{message.role === "assistant" ? <Sparkles size={15} /> : user.email.slice(0, 1).toUpperCase()}</div><div className="message-body"><div className="message-author">{message.role === "assistant" ? "N.O.I.R." : "YOU"}</div><p>{message.content}</p>{message.role === "assistant" && <button className="speak-button" onClick={() => void playVoice(message)} aria-label={speakingMessage === message.id ? "Stop voice" : "Speak response"}><Volume2 size={14} /> {speakingMessage === message.id ? "Playing" : "Listen"}</button>}</div></article>)}
               {busy && <article className="message-row assistant"><div className="message-avatar ai-avatar"><Sparkles size={15} /></div><div className="message-body"><div className="message-author">N.O.I.R.</div><div className="typing"><i /><i /><i /></div></div></article>}
               <div ref={endRef} />
             </div>
