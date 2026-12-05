@@ -170,3 +170,6 @@ button:disabled{cursor:not-allowed;opacity:.55}
  .memory-add{bottom:24px;padding:10px 11px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.speak-button{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:5px 8px;border:1px solid rgba(0,240,255,.15);border-radius:7px;background:rgba(0,240,255,.045);color:#8bdde2;font-size:10px}
+.speak-button:hover{border-color:rgba(0,240,255,.4);color:#c1fbff}
