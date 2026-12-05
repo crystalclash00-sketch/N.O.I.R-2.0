@@ -58,25 +58,6 @@ export default function App() {
     setActiveConversation(null); setError("");
   }, [token]);
 
-  const loadWorkspace = useCallback(async (auth: string) => {
-    const [me, chats, notes] = await Promise.all([
-      request<User>("/api/user/me", auth),
-      request<Conversation[]>("/api/conversations", auth),
-      request<Memory[]>("/api/memory", auth),
-    ]);
-    setUser(me); setConversations(chats); setMemories(notes);
-    if (activeConversation && chats.some(c => c.id === activeConversation)) {
-      const history = await request<Message[]>(`/api/conversations/${activeConversation}/messages`, auth);
-      setMessages(history);
-    } else if (chats.length) {
-      setActiveConversation(chats[0].id);
-      const history = await request<Message[]>(`/api/conversations/${chats[0].id}/messages`, auth);
-      setMessages(history);
-    } else {
-      setActiveConversation(null); setMessages([]);
-    }
-  }, [activeConversation]);
-
   useEffect(() => {
     if (!token) { setLoading(false); return; }
     let alive = true;
