@@ -77,3 +77,7 @@ class ChatResponse(BaseModel):
     conversation_id: int
     reply: str
     provider: str = "gemini"
+
+
+class VoiceRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=5000)
