@@ -6,6 +6,8 @@ from .database import Base, engine
 from . import models  # noqa: F401 - registers SQLAlchemy models
 from .routes.users import router as users_router
 from .routes.conversations import router as conversations_router
+from .routes.memory import router as memory_router
+from .routes.chat import router as chat_router
 
 settings = get_settings()
 app = FastAPI(
@@ -26,6 +28,8 @@ app.add_middleware(
 
 app.include_router(users_router)
 app.include_router(conversations_router)
+app.include_router(memory_router)
+app.include_router(chat_router)
 
 
 @app.on_event("startup")
