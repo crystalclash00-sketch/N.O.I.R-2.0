@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Activity, ArrowUp, Brain, Check, ChevronDown, Command, LogOut, Menu, MessageSquare, Plus, Send, Settings2, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
+import { Activity, ArrowUp, Brain, Check, Command, LogOut, Menu, MessageSquare, Plus, Send, Settings2, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
 
 type User = { id: number; email: string; is_active: boolean };
 type Conversation = { id: number; title: string; created_at: string; updated_at: string };
