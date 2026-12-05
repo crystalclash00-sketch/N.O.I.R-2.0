@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..database import get_db
-from ..models import Conversation, Message, User
+from ..models import Conversation, Message, User, utc_now
 from ..routes.users import get_current_user
 from ..schemas import ConversationCreate, ConversationResponse, MessageCreate, MessageResponse
 
@@ -56,7 +56,7 @@ def add_message(conversation_id: int, payload: MessageCreate, db: Session = Depe
         content=payload.content,
     )
     db.add(message)
-    conversation.updated_at = message.created_at
+    conversation.updated_at = utc_now()
     db.commit()
     db.refresh(message)
     return message
