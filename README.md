@@ -15,6 +15,9 @@ A cloud-first, multi-user personal AI assistant designed for independent mobile 
 - FastAPI application and liveness endpoint.
 - Validated environment settings; production mode rejects the development secret and SQLite.
 - Server-side Gemini, ElevenLabs, and Google OAuth configuration presence checks (no secret values returned).
+- Gemini chat endpoint using the owner-configured server-side key.
+- User-approved memory CRUD, private to each account, supplied as context to chat.
+- Responsive React/Vite PWA client with account screens, chat history, memory controls, and an offline app-shell fallback.
 - SQLAlchemy database foundation and initial Alembic migration for accounts.
 - Account registration and login.
 - Argon2 password hashing.
@@ -36,6 +39,9 @@ A cloud-first, multi-user personal AI assistant designed for independent mobile 
 ## Not implemented yet
 - Server-side token revocation, refresh-token rotation, password reset, email verification, and production rate limiting.
 - Streaming Gemini responses (current endpoint returns a completed response).
+- ElevenLabs voice, speech recognition, Google OAuth, Calendar, YouTube, and morning briefing integrations.
+- HttpOnly cookie/refresh-token sessions; current client keeps a short-lived access token in sessionStorage.
+- Automated memory extraction; current memory is explicitly user-saved only.
 - ElevenLabs voice streaming, speech recognition, and interruption handling.
 - Per-user Google OAuth, Calendar, YouTube Data/Analytics, and briefing scheduler.
 - Responsive PWA frontend, orb/visualizer, offline fallback, and install experience.
