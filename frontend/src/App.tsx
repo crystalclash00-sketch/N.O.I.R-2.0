@@ -49,7 +49,9 @@ export default function App() {
   const [error, setError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showMemoryForm, setShowMemoryForm] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);\n  const audioRef = useRef<HTMLAudioElement | null>(null);\n  const [speakingMessage, setSpeakingMessage] = useState<number | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [speakingMessage, setSpeakingMessage] = useState<number | null>(null);
 
   const signOut = useCallback(() => {
     if (token) void request("/api/user/logout", token, { method: "POST" }).catch(() => undefined);
