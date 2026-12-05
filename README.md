@@ -72,3 +72,30 @@ No production deployment or external provider connection is claimed yet. Free ti
 
 ## Security
 Never commit real API keys, OAuth secrets, access/refresh tokens, database credentials, or production user data. Report vulnerabilities privately to the repository owner.
+
+## Vercel multi-service deployment
+
+The repository includes a root `vercel.json` with two services:
+- `backend`: FastAPI, loaded from `backend.app:app` with the repository root as its service root so the existing `backend.*` package imports remain valid.
+- `frontend`: Vite app rooted at `frontend/`.
+- Public rewrites send `/api/*` and `/health` to FastAPI; all other paths go to the frontend. Rewrites preserve the original path, matching the existing FastAPI `/api/...` routes.
+- No private service binding is configured: the Vite frontend is a static browser app and calls the backend over the shared public origin. Vercel service bindings are for server-side runtime-to-runtime calls, not browser code or Vite build-time variables.
+
+The root `requirements.txt` includes `backend/requirements.txt` for the Python service build.
+
+### Required Vercel project setup
+
+1. Import this repository into Vercel with the project root set to the repository root (not `frontend/`).
+2. In Project Settings → Build and Deployment, select **Services** as the project framework. Vercel requires both this project setting and the `services` key in `vercel.json`.
+3. Configure production environment variables before expecting the API to work:
+   - `APP_ENV=production`
+   - `NOIR_SECRET_KEY`: a unique random secret of at least 40 characters
+   - `DATABASE_URL`: a persistent managed PostgreSQL connection string
+   - `CORS_ORIGINS`: the exact HTTPS origin for the deployed app
+   - `GEMINI_API_KEY` and `GEMINI_MODEL` for AI chat
+   - `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` for voice output
+   - Google OAuth variables only when Google sign-in/integrations are implemented and configured
+4. Apply the Alembic migrations to the managed PostgreSQL database before using account or memory endpoints.
+5. Verify `/health`, account registration/login, `/api/chat`, and `/api/voice/speech` after deployment.
+
+A Vercel project and deployment are not created automatically by this repository commit. Production operation also depends on configured secrets and a persistent database; the local SQLite development database is not suitable for production.
