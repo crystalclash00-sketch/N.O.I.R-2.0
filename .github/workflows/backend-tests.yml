@@ -23,4 +23,4 @@ jobs:
           APP_ENV: test
           NOIR_SECRET_KEY: test-only-secret-key-that-is-long-enough-for-tests
           DATABASE_URL: sqlite:///./ci_test.db
-        run: pytest -q
+        run: python -m pytest -q
