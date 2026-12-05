@@ -4,7 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .database import Base, engine
 from . import models  # noqa: F401 - registers SQLAlchemy models
-from .routes.users import router as users_router\nfrom .routes.conversations import router as conversations_router
+from .routes.users import router as users_router
+from .routes.conversations import router as conversations_router
 
 settings = get_settings()
 app = FastAPI(
@@ -23,7 +24,8 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-app.include_router(users_router)\napp.include_router(conversations_router)
+app.include_router(users_router)
+app.include_router(conversations_router)
 
 
 @app.on_event("startup")
