@@ -1,0 +1,12 @@
+{
+  "name": "N.O.I.R. Personal Assistant",
+  "short_name": "N.O.I.R.",
+  "description": "Your personal AI assistant.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    { "src": "/noir-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
