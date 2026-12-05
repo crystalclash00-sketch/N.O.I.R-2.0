@@ -29,11 +29,13 @@ A cloud-first, multi-user personal AI assistant designed for independent mobile 
 - `POST /api/user/login` — issue a short-lived access token.
 - `GET /api/user/me` — authenticated account profile.
 - `POST /api/user/logout` — client-side token discard for this stateless-token milestone.
+- `GET/POST /api/conversations` and message routes — account-scoped conversation history.
+- `GET/POST/PATCH/DELETE /api/memory` — inspect, create, edit, and delete user-approved memory notes.
+- `POST /api/chat` — send a message through the centrally configured Gemini API and persist both sides of the exchange.
 
 ## Not implemented yet
 - Server-side token revocation, refresh-token rotation, password reset, email verification, and production rate limiting.
-- Conversation storage, cross-device synchronization, and private memory management.
-- Gemini chat execution and streaming responses.
+- Streaming Gemini responses (current endpoint returns a completed response).
 - ElevenLabs voice streaming, speech recognition, and interruption handling.
 - Per-user Google OAuth, Calendar, YouTube Data/Analytics, and briefing scheduler.
 - Responsive PWA frontend, orb/visualizer, offline fallback, and install experience.
