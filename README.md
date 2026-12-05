@@ -1,27 +1,65 @@
 # N.O.I.R. 2.0
 
-A cloud-first, multi-user personal AI assistant designed for mobile and desktop.
+A cloud-first, multi-user personal AI assistant designed for independent mobile and desktop clients.
 
-## Product principles
-- One centrally managed service; end users never configure provider API keys.
-- Provider secrets remain server-side.
-- Each user has private account data, conversations, tasks, memory, and Google connections.
-- Mobile-first responsive web app/PWA; native wrappers can be added without moving secrets to devices.
-- Integrations must report their real availability and permissions; never show mock data as live data.
+## Architecture principles
+- One centrally managed backend; end users never configure provider API keys.
+- Provider secrets remain in server-side environment variables or a secrets manager.
+- Every account has a separate user identity. Future user-owned tables must carry a user foreign key and every query must be scoped to the authenticated user.
+- Mobile-first PWA is the target client; native wrappers may be added without moving secrets onto devices.
+- Integrations must report their real availability and permissions. Never show mock data as live data.
 
-## Current status
-This repository is being initialized. The first milestone is a secure backend foundation. Calendar, YouTube, voice, persistent memory, scheduled briefings, and the production frontend are not yet implemented.
+## Implemented so far
+
+### Backend foundation
+- FastAPI application and liveness endpoint.
+- Validated environment settings; production mode rejects the development secret and SQLite.
+- Server-side Gemini, ElevenLabs, and Google OAuth configuration presence checks (no secret values returned).
+- SQLAlchemy database foundation and initial Alembic migration for accounts.
+- Account registration and login.
+- Argon2 password hashing.
+- Short-lived signed bearer access tokens.
+- Authenticated `GET /api/user/me`.
+- Authentication regression tests and GitHub Actions test workflow.
+
+### API endpoints
+- `GET /health` — liveness only.
+- `GET /api/status` — configured/not-configured indicators only.
+- `POST /api/user/register` — create an account (password must be at least 12 characters).
+- `POST /api/user/login` — issue a short-lived access token.
+- `GET /api/user/me` — authenticated account profile.
+- `POST /api/user/logout` — client-side token discard for this stateless-token milestone.
+
+## Not implemented yet
+- Server-side token revocation, refresh-token rotation, password reset, email verification, and production rate limiting.
+- Conversation storage, cross-device synchronization, and private memory management.
+- Gemini chat execution and streaming responses.
+- ElevenLabs voice streaming, speech recognition, and interruption handling.
+- Per-user Google OAuth, Calendar, YouTube Data/Analytics, and briefing scheduler.
+- Responsive PWA frontend, orb/visualizer, offline fallback, and install experience.
+- Production hosting, managed PostgreSQL provisioning, monitoring, and end-to-end deployment tests.
+
+Do not treat an API route or configuration flag as proof that an external integration works. Provider connectivity and end-to-end tests remain outstanding.
 
 ## Local development
-1. Copy `.env.example` to `.env` and set a strong `NOIR_SECRET_KEY`.
-2. Install Python dependencies from `backend/requirements.txt`.
-3. Run: `uvicorn backend.app:app --reload`.
-4. Open `/docs` for the development API schema.
+1. Copy `.env.example` to `.env`.
+2. Set a unique `NOIR_SECRET_KEY` (at least 40 characters is recommended).
+3. Install dependencies: `pip install -r backend/requirements.txt`.
+4. Apply schema migrations: `alembic upgrade head`.
+5. Run: `uvicorn backend.app:app --reload`.
+6. Open `/docs` in development mode.
 
-Do not commit real credentials or production user data.
+Run tests with `pytest -q`.
 
-## Deployment
-Deploy the backend to a managed HTTPS runtime and use managed PostgreSQL for production. SQLite is for local development only. Configure provider secrets in the hosting platform's secret manager/environment settings.
+## Production requirements
+- Set `APP_ENV=production`.
+- Use a strong random `NOIR_SECRET_KEY` and managed PostgreSQL `DATABASE_URL`.
+- Configure exact HTTPS frontend origins in `CORS_ORIGINS`.
+- Configure provider credentials only in the hosting platform's server-side secret manager.
+- Run Alembic migrations as a deployment step.
+- Terminate TLS at a trusted hosting platform and configure monitoring, backups, and rate limiting.
+
+No production deployment or external provider connection is claimed yet. Free tiers have quotas and may sleep, throttle, or change; continuous availability and unlimited AI usage are not guaranteed.
 
 ## Security
-Report vulnerabilities privately to the repository owner. Never publish API keys, OAuth client secrets, access tokens, refresh tokens, or database credentials.
+Never commit real API keys, OAuth secrets, access/refresh tokens, database credentials, or production user data. Report vulnerabilities privately to the repository owner.
