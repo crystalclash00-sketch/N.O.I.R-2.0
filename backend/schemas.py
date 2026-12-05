@@ -52,3 +52,28 @@ class MessageResponse(BaseModel):
     role: str
     content: str
     created_at: datetime
+
+
+class MemoryCreate(BaseModel):
+    category: str = Field(default="note", min_length=1, max_length=40)
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class MemoryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    category: str
+    content: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=12000)
+    conversation_id: int | None = Field(default=None, gt=0)
+
+
+class ChatResponse(BaseModel):
+    conversation_id: int
+    reply: str
+    provider: str = "gemini"
