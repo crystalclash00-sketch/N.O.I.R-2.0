@@ -35,6 +35,7 @@ A cloud-first, multi-user personal AI assistant designed for independent mobile 
 - `GET/POST /api/conversations` and message routes — account-scoped conversation history.
 - `GET/POST/PATCH/DELETE /api/memory` — inspect, create, edit, and delete user-approved memory notes.
 - `POST /api/chat` — send a message through the centrally configured Gemini API and persist both sides of the exchange.
+- `POST /api/voice/speech` — authenticated ElevenLabs audio streaming proxy; the browser can play the returned audio. Speech recognition and wake-word listening are not included yet.
 
 ## Not implemented yet
 - Server-side token revocation, refresh-token rotation, password reset, email verification, and production rate limiting.
